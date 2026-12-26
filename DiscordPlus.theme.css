@@ -1,0 +1,405 @@
+/**
+ * @name Discord+
+ * @description DiscordPlus for Desktop Phoenix: an animated photo backdrop, floating panels, rounded corners and Poppins.
+ * @author PlusInsta, ported by hand
+ * @version 3.4.1
+ * @source https://github.com/PlusInsta/discord-plus
+ * @image dusk discordplus-dusk.jpg
+ * @image dawn discordplus-dawn.jpg
+ * @param photo select dusk|dawn Backdrop picture
+ * @param motion number 1 0..3 Backdrop motion
+*/
+
+/*
+ * Sunbird reads two color blocks here. The first holds the light-mode colors, the second
+ * the dark ones, and it applies the second in both modes, so the order matters.
+ * After them: the font, then DiscordPlus's layout as rules on Discord's elements, then
+ * the same rules for light mode, then the shader that draws the photo. Surfaces are
+ * see-through at DiscordPlus's own alphas, so the photo shows as it does there.
+ *
+ * This client also fills the whole window from the two lowest base colors, so those are
+ * left clear and the server column, the channel sidebar and the message box get their
+ * colors from the rules instead. Each column's own box runs down to the user panel and
+ * its fill cannot be cleared, so the guild and channel panels are pseudo-elements that
+ * stop 10px above it, and the photo shows in that gap and beside the columns.
+ *
+ * The picture moves as a whole: it breathes (a slow zoom) and drifts. The gear on this
+ * theme's card in Settings > Sunbird > Themes sets how much ("Backdrop motion"; 0 is
+ * still, as in DiscordPlus) and picks the picture ("Backdrop picture"): the shader cannot
+ * tell light mode from dark, so it does not switch by itself. Take dawn for light mode.
+ *
+ * Two things the rules cannot see: which messages form a group (so the whole message list
+ * is one rounded card instead of a card per group), and how dark a member's banner or
+ * profile effect is (in light mode the client keeps dark text over a dark one).
+ *
+ * discordplus-fonts holds Poppins (SIL Open Font License, see the license file there).
+ *
+ * The original DiscordPlus download is kept beside this file as
+ * DiscordPlus.theme.css.orig; its stylesheets cannot run in this client.
+ */
+@font-face { font-family: "gg sans"; src: url("discordplus-fonts/Poppins-Regular.ttf"); }
+@font-face { font-family: "gg sans"; src: url("discordplus-fonts/Poppins-Bold.ttf"); }
+
+.theme-light {
+  /* Broad colors */
+  --bg-tertiary: rgb(252 245 250 / 0.8);
+  --bg-secondary: rgb(252 245 250 / 0.8);
+  --bg-primary: rgb(242 217 234 / 0.88);
+  --bg-elevated: rgb(252 245 250 / 0.96);
+  --accent-color: #7e205f;
+  --text-normal: #2e3338;
+  --text-muted: #6d6f78;
+  --ui-border-color: transparent;
+  --radius-scale: 1.25;
+  /* Surfaces */
+  --background-primary: rgb(242 217 234 / 0.88);
+  --background-secondary: rgb(252 245 250 / 0.8);
+  --background-tertiary: rgb(252 245 250 / 0.8);
+  --background-secondary-alt: rgb(233 214 226 / 0.8);
+  --background-floating: rgb(252 245 250 / 0.96);
+  --background-accent: #7e205f;
+  --background-base-lowest: rgb(252 245 250 / 0%);
+  --background-base-lower: rgb(252 245 250 / 0%);
+  --background-base-low: rgb(242 217 234 / 0.88);
+  --chat-background-default: rgb(242 217 234 / 0%);
+  --home-background: rgb(242 217 234 / 0%);
+  --bg-base-primary: rgb(242 217 234 / 0%);
+  --background-surface-high: rgb(233 214 226 / 0.8);
+  --background-surface-higher: rgb(231 202 222 / 0.88);
+  --background-surface-highest: rgb(231 202 222 / 0.88);
+  --card-background-default: rgb(233 214 226 / 0.8);
+  --card-primary-bg: rgb(233 214 226 / 0.8);
+  --card-secondary-bg: rgb(231 202 222 / 0.88);
+  --modal-background: rgb(252 245 250 / 0.96);
+  --modal-footer-background: rgb(252 245 250 / 0.96);
+  --chat-input-container-background: rgb(242 217 234 / 0.88);
+  --channeltextarea-background: rgb(242 217 234 / 0.88);
+  --input-background-default: rgb(233 214 226 / 0.8);
+  --background-mod-subtle: rgb(252 245 250 / 0.5);
+  --background-mod-normal: rgb(233 214 226 / 0.6);
+  --background-mod-strong: rgb(231 202 222 / 0.7);
+  --background-modifier-hover: rgb(126 32 95 / 0.08);
+  --background-modifier-active: rgb(126 32 95 / 0.14);
+  --background-modifier-selected: rgb(126 32 95 / 0.2);
+  --background-modifier-accent: #dec4d5;
+  /* Text and icons */
+  --text-strong: #060607;
+  --text-subtle: #6d6f78;
+  --text-link: #006ce7;
+  --text-brand: #7e205f;
+  --header-primary: #060607;
+  --header-secondary: #4f5660;
+  --icon-brand: #7e205f;
+  --icon-subtle: #6d6f78;
+  --icon-muted: #b5bac1;
+  --interactive-normal: #4f5660;
+  --interactive-hover: #2e3338;
+  --interactive-active: #060607;
+  --interactive-muted: #b9bbbe;
+  --interactive-text-hover: #2e3338;
+  --interactive-text-active: #060607;
+  --interactive-icon-hover: #2e3338;
+  --interactive-icon-active: #060607;
+  --input-placeholder-text-default: #6d6f78;
+  --channels-default: #6a6d74;
+  --channel-icon: #949ba4;
+  /* Brand controls */
+  --background-brand: #7e205f;
+  --brand-500: #7e205f;
+  --brand-560: #6b1950;
+  --brand-600: #581341;
+  --brand-experiment: #7e205f;
+  --brand-experiment-560: #6b1950;
+  --brand-experiment-600: #581341;
+  --button-filled-brand-background: #7e205f;
+  --button-filled-brand-background-hover: #6b1950;
+  --button-filled-brand-background-active: #581341;
+  --button-filled-brand-text: #ffffff;
+  --control-primary-background-default: #7e205f;
+  --control-primary-background-hover: #6b1950;
+  --control-primary-background-active: #581341;
+  --control-primary-text-default: #ffffff;
+  --control-secondary-text-default: #2e3338;
+  --control-secondary-text-hover: #2e3338;
+  --control-secondary-text-active: #2e3338;
+  --control-secondary-icon-default: #6d6f78;
+  /* Scrollbars and the window frame */
+  --scrollbar-thin-thumb: rgb(126 32 95 / 0.3);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-thumb: rgb(126 32 95 / 0.35);
+  --scrollbar-auto-track: transparent;
+  --app-frame-background: rgb(0 0 0 / 0%);
+  --app-frame-border: transparent;
+}
+
+:root {
+  /* Broad colors */
+  --bg-tertiary: rgb(10 3 7 / 0.8);
+  --bg-secondary: rgb(10 3 7 / 0.8);
+  --bg-primary: rgb(38 13 30 / 0.88);
+  --bg-elevated: rgb(10 3 7 / 0.96);
+  --accent-color: #7e205f;
+  --text-normal: #dbdee1;
+  --text-muted: #949ba4;
+  --ui-border-color: transparent;
+  --radius-scale: 1.25;
+  /* Surfaces */
+  --background-primary: rgb(38 13 30 / 0.88);
+  --background-secondary: rgb(10 3 7 / 0.8);
+  --background-tertiary: rgb(10 3 7 / 0.8);
+  --background-secondary-alt: rgb(41 22 35 / 0.8);
+  --background-floating: rgb(10 3 7 / 0.96);
+  --background-accent: #7e205f;
+  --background-base-lowest: rgb(10 3 7 / 0%);
+  --background-base-lower: rgb(10 3 7 / 0%);
+  --background-base-low: rgb(38 13 30 / 0.88);
+  --chat-background-default: rgb(38 13 30 / 0%);
+  --home-background: rgb(38 13 30 / 0%);
+  --bg-base-primary: rgb(38 13 30 / 0%);
+  --background-surface-high: rgb(41 22 35 / 0.8);
+  --background-surface-higher: rgb(53 24 43 / 0.88);
+  --background-surface-highest: rgb(53 24 43 / 0.88);
+  --card-background-default: rgb(41 22 35 / 0.8);
+  --card-primary-bg: rgb(41 22 35 / 0.8);
+  --card-secondary-bg: rgb(53 24 43 / 0.88);
+  --modal-background: rgb(10 3 7 / 0.96);
+  --modal-footer-background: rgb(10 3 7 / 0.96);
+  --chat-input-container-background: rgb(38 13 30 / 0.88);
+  --channeltextarea-background: rgb(38 13 30 / 0.88);
+  --input-background-default: rgb(41 22 35 / 0.8);
+  --background-mod-subtle: rgb(10 3 7 / 0.5);
+  --background-mod-normal: rgb(41 22 35 / 0.6);
+  --background-mod-strong: rgb(53 24 43 / 0.7);
+  --background-modifier-hover: rgb(126 32 95 / 0.16);
+  --background-modifier-active: rgb(126 32 95 / 0.24);
+  --background-modifier-selected: rgb(126 32 95 / 0.32);
+  --background-modifier-accent: #511f41;
+  /* Text and icons */
+  --text-strong: #ffffff;
+  --text-subtle: #c9cdd4;
+  --text-link: #00a8fc;
+  --text-brand: #e28dc6;
+  --header-primary: #ffffff;
+  --header-secondary: #b5bac1;
+  --icon-brand: #e28dc6;
+  --icon-subtle: #b5bac1;
+  --icon-muted: #7a7d84;
+  --interactive-normal: #b5bac1;
+  --interactive-hover: #dbdee1;
+  --interactive-active: #ffffff;
+  --interactive-muted: #4f545c;
+  --interactive-text-hover: #dbdee1;
+  --interactive-text-active: #ffffff;
+  --interactive-icon-hover: #dbdee1;
+  --interactive-icon-active: #ffffff;
+  --input-placeholder-text-default: #6a6d78;
+  --channels-default: #87898c;
+  --channel-icon: #87898c;
+  /* Brand controls */
+  --background-brand: #7e205f;
+  --brand-500: #7e205f;
+  --brand-560: #581240;
+  --brand-600: #460e33;
+  --brand-experiment: #7e205f;
+  --brand-experiment-560: #581240;
+  --brand-experiment-600: #460e33;
+  --button-filled-brand-background: #7e205f;
+  --button-filled-brand-background-hover: #581240;
+  --button-filled-brand-background-active: #460e33;
+  --button-filled-brand-text: #ffffff;
+  --control-primary-background-default: #7e205f;
+  --control-primary-background-hover: #581240;
+  --control-primary-background-active: #460e33;
+  --control-primary-text-default: #ffffff;
+  --control-secondary-text-default: #dbdee1;
+  --control-secondary-text-hover: #dbdee1;
+  --control-secondary-text-active: #dbdee1;
+  --control-secondary-icon-default: #c9cdd4;
+  /* Scrollbars and the window frame */
+  --scrollbar-thin-thumb: rgb(226 141 198 / 0.3);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-thumb: rgb(226 141 198 / 0.35);
+  --scrollbar-auto-track: transparent;
+  --app-frame-background: rgb(0 0 0 / 0%);
+  --app-frame-border: transparent;
+}
+
+/* ==================== DiscordPlus's layout ==================== */
+/* Section numbers are those of DiscordPlus's own stylesheet. Element IDs are from a */
+/* recording of this build (Settings > Sunbird > Themes, or the DevTools Elements tab). */
+
+/* 3.2 Margins: everything floats 10px inside the window, the photo around it */
+#app-body { margin: 10px; }
+
+/* 9.1 Title bar: a rounded bar, 10px from the window's top and sides. Margins only move it */
+/* here (it keeps the full width), so the right margin is a width; the window buttons are a */
+/* separate element flush with the bar's rounded end, so they are moved inside. */
+#app-title { width: 98.9%; margin: 10px 10px 0 10px; border-radius: 10px; background: rgb(10 3 7 / 0.8); }
+/* The bar's text carries the bar's own ID, so the rule above squeezes it left: its own */
+/* width and place in the row are given back, which centers it again, as in the plain client */
+#title-bar #app-title { width: auto; margin: 0 0 0 0; background: transparent; border-radius: 0px; }
+#title-bar, #title-bar-strip { border-radius: 10px; }
+/* The caption buttons sit at the window's top edge; inside the bar they are centered in it */
+#window-controls { inset-inline-end: 14px; margin-top: 10px; }
+
+/* 10.1 Guilds: a rounded panel across the column's full width (its icons are centred in it), */
+/* stopping 10px above the user panel. The column's own box runs down to the user panel, so */
+/* the panel is a pseudo-element that ends there; the list is cut off at the same line. */
+#rail-nav { width: 74px; padding: 10px 0 11px 0; border-radius: 10px; }
+#rail-nav::before { content: ""; position: absolute; inset: 0; bottom: 48px; border-radius: 10px; background: rgb(10 3 7 / 0.8); }
+#guild { border-radius: 10px; }
+#guild::image { border-radius: 10px; }
+
+/* 10.2 User panel: one card across both columns, flush with the bottom margin and the */
+/* sidebar's right edge (the 10px before the main content stays clear) */
+#user-panels-host { inset-inline-start: 0; inset-block-end: 0; }
+#user-panels { width: 101.7%; }
+
+/* 10.3 Sidebar: 10px after the guilds, ending 10px short of the main content and 10px above */
+/* the user panel (the same pseudo-element; its padding-bottom ends the list there too) */
+#sidebar-nav { width: 92.8%; margin-left: 10px; padding-bottom: 65px; border-radius: 10px; }
+#sidebar-nav::before { content: ""; position: absolute; inset: 0; bottom: 65px; border-radius: 10px; background: rgb(10 3 7 / 0.8); }
+/* channel and DM rows inset 10px. This client ends both lists 50px above the panel's bottom */
+/* (a row cut in half over empty panel), so each list's box is placed over the whole panel; */
+/* the client insets a row's highlight 8px inside the row, hence the 2px around the lists */
+#channel-list-drop, #dm-list-box { position: absolute; inset: 0; padding: 0 2px; }
+#channel-list-box, #dm-item, #dm-top-item { margin: 0; border-radius: 10px; }
+#dm-wrap > * { border-radius: 10px; }
+
+/* Avatars at 20% (8px of a 40px avatar); the picture is clipped to the rounded box */
+Avatar > div { border-radius: 8px; overflow: hidden; }
+
+/* 12.1 Main content: the header and the member list are panels, the chat between them clear, */
+/* with the photo showing for 10px before the member list (12.6) */
+#channel-header { border-radius: 10px; background: rgb(10 3 7 / 0.8); }
+#chat-pane { border-radius: 10px; padding-right: 6px; }
+#friends-main { border-radius: 10px; }
+
+/* 12.2 Friends list: DiscordPlus leaves it clear, so its status lines and headings sit on the */
+/* photo; lighter (in light mode darker) than Discord's muted grey, to stay readable there */
+#friends-list-rows::text, #friend { color: #ededf0; }
+#friend-row-name { color: #ffffff; }
+#member-list { border-radius: 10px; background: rgb(10 3 7 / 0.8); }
+
+#chat-pane, #friends-main { background: transparent; }
+
+/* A page that takes the chat's place (Server Boosts, and the like) is laid out in containers */
+/* without IDs directly under app-body; its second level is the page itself. Discord fills it; */
+/* here it gets a light panel (the columns' at half strength), so the photo still shows through */
+/* and the page's text does not sit on it. */
+#app-body > div:not([id]) > div { background: rgb(10 3 7 / 0.4); border-radius: 10px; }
+
+/* 12.4 Chat: DiscordPlus draws each group of messages and the message box (12.4.5) as cards. */
+/* Which messages form a group cannot be seen here, so the whole list is one card: the scroller */
+/* carries the message color and clips what scrolls under the header and the box to its rounded */
+/* corners. Its section stops it 10px under the header and 16px above the box's area, so the box */
+/* keeps its 10px gap; the client then keeps the last message 41px above the list's end, so */
+/* every message is moved 16px down: 16px of card above the first, 24px under the last. */
+#chat-messages-section { padding: 10px 0 16px 0; }
+#chat-messages { background: rgb(38 13 30 / 0.88); border-radius: 10px; overflow: hidden; }
+#chat-item { position: relative; inset: 16px 0 0 0; }
+#composer-backing { background: rgb(38 13 30 / 0.88); border-radius: 10px; margin-top: 10px; }
+#composer-scroller, #composer-field, #composer-field #mana-field { background: transparent; }
+/* The field is laid out across the whole area above the card; moved down to sit exactly in the */
+/* card, which leaves the 10px above it clear for the photo, as in DiscordPlus */
+#composer-scroller { margin-top: 10px; margin-bottom: -8px; }
+
+/* ==================== The same in light mode (last, so it wins there) ==================== */
+.theme-light {
+  /* 3.2 Margins: everything floats 10px inside the window, the photo around it */
+  #app-body { margin: 10px; }
+  
+  /* 9.1 Title bar: a rounded bar, 10px from the window's top and sides. Margins only move it */
+  /* here (it keeps the full width), so the right margin is a width; the window buttons are a */
+  /* separate element flush with the bar's rounded end, so they are moved inside. */
+  #app-title { width: 98.9%; margin: 10px 10px 0 10px; border-radius: 10px; background: rgb(252 245 250 / 0.8); }
+  /* The bar's text carries the bar's own ID, so the rule above squeezes it left: its own */
+  /* width and place in the row are given back, which centers it again, as in the plain client */
+  #title-bar #app-title { width: auto; margin: 0 0 0 0; background: transparent; border-radius: 0px; }
+  #title-bar, #title-bar-strip { border-radius: 10px; }
+  /* The caption buttons sit at the window's top edge; inside the bar they are centered in it */
+  #window-controls { inset-inline-end: 14px; margin-top: 10px; }
+  
+  /* 10.1 Guilds: a rounded panel across the column's full width (its icons are centred in it), */
+  /* stopping 10px above the user panel. The column's own box runs down to the user panel, so */
+  /* the panel is a pseudo-element that ends there; the list is cut off at the same line. */
+  #rail-nav { width: 74px; padding: 10px 0 11px 0; border-radius: 10px; }
+  #rail-nav::before { content: ""; position: absolute; inset: 0; bottom: 48px; border-radius: 10px; background: rgb(252 245 250 / 0.8); }
+  #guild { border-radius: 10px; }
+  #guild::image { border-radius: 10px; }
+  
+  /* 10.2 User panel: one card across both columns, flush with the bottom margin and the */
+  /* sidebar's right edge (the 10px before the main content stays clear) */
+  #user-panels-host { inset-inline-start: 0; inset-block-end: 0; }
+  #user-panels { width: 101.7%; }
+  
+  /* 10.3 Sidebar: 10px after the guilds, ending 10px short of the main content and 10px above */
+  /* the user panel (the same pseudo-element; its padding-bottom ends the list there too) */
+  #sidebar-nav { width: 92.8%; margin-left: 10px; padding-bottom: 65px; border-radius: 10px; }
+  #sidebar-nav::before { content: ""; position: absolute; inset: 0; bottom: 65px; border-radius: 10px; background: rgb(252 245 250 / 0.8); }
+  /* channel and DM rows inset 10px. This client ends both lists 50px above the panel's bottom */
+  /* (a row cut in half over empty panel), so each list's box is placed over the whole panel; */
+  /* the client insets a row's highlight 8px inside the row, hence the 2px around the lists */
+  #channel-list-drop, #dm-list-box { position: absolute; inset: 0; padding: 0 2px; }
+  #channel-list-box, #dm-item, #dm-top-item { margin: 0; border-radius: 10px; }
+  #dm-wrap > * { border-radius: 10px; }
+  
+  /* Avatars at 20% (8px of a 40px avatar); the picture is clipped to the rounded box */
+  Avatar > div { border-radius: 8px; overflow: hidden; }
+  
+  /* 12.1 Main content: the header and the member list are panels, the chat between them clear, */
+  /* with the photo showing for 10px before the member list (12.6) */
+  #channel-header { border-radius: 10px; background: rgb(252 245 250 / 0.8); }
+  #chat-pane { border-radius: 10px; padding-right: 6px; }
+  #friends-main { border-radius: 10px; }
+  
+  /* 12.2 Friends list: DiscordPlus leaves it clear, so its status lines and headings sit on the */
+  /* photo; lighter (in light mode darker) than Discord's muted grey, to stay readable there */
+  #friends-list-rows::text, #friend { color: #43464d; }
+  #friend-row-name { color: #060607; }
+  #member-list { border-radius: 10px; background: rgb(252 245 250 / 0.8); }
+  
+  #chat-pane, #friends-main { background: transparent; }
+  
+  /* A page that takes the chat's place (Server Boosts, and the like) is laid out in containers */
+  /* without IDs directly under app-body; its second level is the page itself. Discord fills it; */
+  /* here it gets a light panel (the columns' at half strength), so the photo still shows through */
+  /* and the page's text does not sit on it. */
+  #app-body > div:not([id]) > div { background: rgb(252 245 250 / 0.4); border-radius: 10px; }
+  
+  /* 12.4 Chat: DiscordPlus draws each group of messages and the message box (12.4.5) as cards. */
+  /* Which messages form a group cannot be seen here, so the whole list is one card: the scroller */
+  /* carries the message color and clips what scrolls under the header and the box to its rounded */
+  /* corners. Its section stops it 10px under the header and 16px above the box's area, so the box */
+  /* keeps its 10px gap; the client then keeps the last message 41px above the list's end, so */
+  /* every message is moved 16px down: 16px of card above the first, 24px under the last. */
+  #chat-messages-section { padding: 10px 0 16px 0; }
+  #chat-messages { background: rgb(242 217 234 / 0.88); border-radius: 10px; overflow: hidden; }
+  #chat-item { position: relative; inset: 16px 0 0 0; }
+  #composer-backing { background: rgb(242 217 234 / 0.88); border-radius: 10px; margin-top: 10px; }
+  #composer-scroller, #composer-field, #composer-field #mana-field { background: transparent; }
+  /* The field is laid out across the whole area above the card; moved down to sit exactly in the */
+  /* card, which leaves the 10px above it clear for the photo, as in DiscordPlus */
+  #composer-scroller { margin-top: 10px; margin-bottom: -8px; }
+  #chat-pane, #friends-main { background: rgb(242 217 234 / 0.88); }
+}
+
+@shader background {
+  // The artwork breathes (a slow zoom) and drifts, more the higher "Backdrop motion" is set;
+  // at 0 it is as still as in DiscordPlus.
+  @fragment
+  fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f {
+    let p = pos.xy;
+    let t = sunbird.time;
+    let motion = sunbird.param.motion;
+
+    // A zoom of up to 1.4% over about two and a half minutes, and a drift of some ten pixels.
+    let zoom = 1.0 + 0.014 * motion * (0.5 - 0.5 * cos(t * 0.043));
+    let drift = vec2f(0.007, -0.005) * motion * sin(t * 0.037 + vec2f(0.0, 1.9));
+
+    if (sunbird.param.photo == 1u) {
+      return sunbird_image_dawn((sunbird_cover_dawn(p) - 0.5) / zoom + 0.5 + drift);
+    }
+    return sunbird_image_dusk((sunbird_cover_dusk(p) - 0.5) / zoom + 0.5 + drift);
+  }
+}
