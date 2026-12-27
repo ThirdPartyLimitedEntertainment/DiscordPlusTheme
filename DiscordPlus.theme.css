@@ -2,7 +2,7 @@
  * @name Discord+
  * @description DiscordPlus for Desktop Phoenix: an animated photo backdrop, floating panels, rounded corners and Poppins.
  * @author PlusInsta, ported by hand
- * @version 3.4.1
+ * @version 3.4.2
  * @source https://github.com/PlusInsta/discord-plus
  * @image dusk discordplus-dusk.jpg
  * @image dawn discordplus-dawn.jpg
@@ -288,6 +288,17 @@ Avatar > div { border-radius: 8px; overflow: hidden; }
 /* here it gets a light panel (the columns' at half strength), so the photo still shows through */
 /* and the page's text does not sit on it. */
 #app-body > div:not([id]) > div { background: rgb(10 3 7 / 0.4); border-radius: 10px; }
+/* 7.1 Modals: a dialog draws over a scrim (modal-scrim), which Discord fills from a base */
+/* color that is clear here, so it is painted again, as dark as Discord's own. A dialog's box */
+/* is filled by Discord (the invite dialog, the quick switcher); the keyboard combos box is */
+/* the one that draws none, so it gets a popup's fill. Menus draw no scrim. */
+#modal-scrim { background: rgb(0 0 0 / 0.7); }
+#keyboard-shortcuts-panel { background: rgb(10 3 7 / 0.96); border-radius: 10px; }
+/* The Server Boost intro (the server menu's Server Boost) is a layer over the whole window, */
+/* filled by Discord the same way: clear here, the page under it showed through its text. */
+/* It is a page of its own, so it is filled solid (the page under it would ghost through); */
+/* the close button above it stays clear. */
+#layer-trap-guild-boosting-marketing { background: #0a0307; }
 
 /* 12.4 Chat: DiscordPlus draws each group of messages and the message box (12.4.5) as cards. */
 /* Which messages form a group cannot be seen here, so the whole list is one card: the scroller */
@@ -366,6 +377,17 @@ Avatar > div { border-radius: 8px; overflow: hidden; }
   /* here it gets a light panel (the columns' at half strength), so the photo still shows through */
   /* and the page's text does not sit on it. */
   #app-body > div:not([id]) > div { background: rgb(252 245 250 / 0.4); border-radius: 10px; }
+  /* 7.1 Modals: a dialog draws over a scrim (modal-scrim), which Discord fills from a base */
+  /* color that is clear here, so it is painted again, as dark as Discord's own. A dialog's box */
+  /* is filled by Discord (the invite dialog, the quick switcher); the keyboard combos box is */
+  /* the one that draws none, so it gets a popup's fill. Menus draw no scrim. */
+  #modal-scrim { background: rgb(0 0 0 / 0.5); }
+  #keyboard-shortcuts-panel { background: rgb(252 245 250 / 0.96); border-radius: 10px; }
+  /* The Server Boost intro (the server menu's Server Boost) is a layer over the whole window, */
+  /* filled by Discord the same way: clear here, the page under it showed through its text. */
+  /* It is a page of its own, so it is filled solid (the page under it would ghost through); */
+  /* the close button above it stays clear. */
+  #layer-trap-guild-boosting-marketing { background: #fcf5fa; }
   
   /* 12.4 Chat: DiscordPlus draws each group of messages and the message box (12.4.5) as cards. */
   /* Which messages form a group cannot be seen here, so the whole list is one card: the scroller */

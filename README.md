@@ -45,6 +45,9 @@ The shader cannot tell light mode from dark, so the picture does not switch by i
   cannot be seen from a theme here, so the whole message list is one rounded card.
 - Pages that take the chat's place (Server Boosts, and the like) get a light panel, so their
   text does not sit straight on the photo.
+- Dialogs dim the window behind them and the Server Boost intro (the server menu's Server
+  Boost) fills the window, as in Discord: the client paints both from a base color the theme
+  leaves clear, so the theme paints them itself.
 - Poppins keeps its glyphs but takes gg sans's line metrics (1.334 em instead of 1.5 em), so
   rows keep the height Discord lays them out at.
 - In light mode the client keeps dark text over a dark member banner or profile effect.

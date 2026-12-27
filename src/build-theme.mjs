@@ -301,7 +301,7 @@ const SHADER = `@shader background {
 
 // ---- DiscordPlus's layout, as rules on the elements the client lays out ----
 // IDs are from the recording of this build (themes/elements) and the documented list.
-function layoutRules(p, t) {
+function layoutRules(p, t, mode) {
   return [
     "/* ==================== DiscordPlus's layout ==================== */",
     "/* Section numbers are those of DiscordPlus's own stylesheet. Element IDs are from a */",
@@ -369,6 +369,18 @@ function layoutRules(p, t) {
     "/* here it gets a light panel (the columns' at half strength), so the photo still shows through */",
     "/* and the page's text does not sit on it. */",
     `#app-body > div:not([id]) > div { background: ${at(p.panel, 0.4)}; border-radius: 10px; }`,
+
+    "/* 7.1 Modals: a dialog draws over a scrim (modal-scrim), which Discord fills from a base */",
+    "/* color that is clear here, so it is painted again, as dark as Discord's own. A dialog's box */",
+    "/* is filled by Discord (the invite dialog, the quick switcher); the keyboard combos box is */",
+    "/* the one that draws none, so it gets a popup's fill. Menus draw no scrim. */",
+    `#modal-scrim { background: ${mode === "light" ? "rgb(0 0 0 / 0.5)" : "rgb(0 0 0 / 0.7)"}; }`,
+    `#keyboard-shortcuts-panel { background: ${at(p.panel, 0.96)}; border-radius: 10px; }`,
+    "/* The Server Boost intro (the server menu's Server Boost) is a layer over the whole window, */",
+    "/* filled by Discord the same way: clear here, the page under it showed through its text. */",
+    "/* It is a page of its own, so it is filled solid (the page under it would ghost through); */",
+    "/* the close button above it stays clear. */",
+    `#layer-trap-guild-boosting-marketing { background: ${p.panel}; }`,
     "",
     "/* 12.4 Chat: DiscordPlus draws each group of messages and the message box (12.4.5) as cards. */",
     "/* Which messages form a group cannot be seen here, so the whole list is one card: the scroller */",
@@ -391,7 +403,7 @@ function lightRules(p, t) {
     "",
     "/* ==================== The same in light mode (last, so it wins there) ==================== */",
     ".theme-light {",
-    ...layoutRules(p, t).slice(4).map((l) => "  " + l),
+    ...layoutRules(p, t, "light").slice(4).map((l) => "  " + l),
     `  #chat-pane, #friends-main { background: ${at(p.message, 0.88)}; }`,
   "}",
   ];
@@ -402,7 +414,7 @@ const out = [
   " * @name Discord+",
   " * @description DiscordPlus for Desktop Phoenix: an animated photo backdrop, floating panels, rounded corners and Poppins.",
   " * @author PlusInsta, ported by hand",
-  " * @version 3.4.1",
+  " * @version 3.4.2",
   " * @source https://github.com/PlusInsta/discord-plus",
   ...(SOLID ? [] : PICTURES.map(([n, f]) => ` * @image ${n} ${f}`)),
   ...(SOLID ? [] : [
@@ -447,7 +459,7 @@ const out = [
   block(".theme-light", lightTokens, groups),
   "",
   block(":root", darkTokens, groups),
-  ...(SOLID ? [] : ["", ...layoutRules(dark, friendsText.dark), ...lightRules(light, friendsText.light)]),
+  ...(SOLID ? [] : ["", ...layoutRules(dark, friendsText.dark, "dark"), ...lightRules(light, friendsText.light)]),
   ...(SOLID ? [] : ["", SHADER]),
   "",
 ].join("\n");
