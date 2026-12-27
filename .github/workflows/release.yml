@@ -1,0 +1,45 @@
+# Publishes a release when a version tag (v1.2.3) is pushed. The tag must match the theme's
+# @version, and dist/DiscordPlus.zip (written by src/pack.mjs) must hold the same theme file as
+# the repository, so the installer, the install link and the release serve the same bytes.
+# An annotated tag's message is the release's notes; a plain tag gets GitHub's list of commits.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tag's own message, which an annotated tag keeps
+      - name: Check that the tag, the theme and the ZIP agree
+        run: |
+          version=$(sed -n 's/^ \* @version //p' DiscordPlus.theme.css)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but the theme says $version." >&2
+            echo "Raise @version in src/build-theme.mjs, rebuild the theme and commit it." >&2
+            exit 1
+          fi
+          if ! unzip -p dist/DiscordPlus.zip DiscordPlus.theme.css | cmp - DiscordPlus.theme.css; then
+            echo "dist/DiscordPlus.zip holds another theme file: run node src/pack.mjs and commit it." >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish a release with the ZIP and the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dist/DiscordPlus.zip "DiscordPlus-$VERSION.zip"
+          notes=$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")
+          if [ -n "$notes" ]; then
+            printf '%s\n' "$notes" > notes.md
+            gh release create "$GITHUB_REF_NAME" "DiscordPlus-$VERSION.zip" Install-DiscordPlus.bat --title "Discord+ $VERSION for Sunbird" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" "DiscordPlus-$VERSION.zip" Install-DiscordPlus.bat --title "Discord+ $VERSION for Sunbird" --generate-notes
+          fi

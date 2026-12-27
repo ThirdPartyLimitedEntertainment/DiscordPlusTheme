@@ -414,7 +414,7 @@ const out = [
   " * @name Discord+",
   " * @description DiscordPlus for Desktop Phoenix: an animated photo backdrop, floating panels, rounded corners and Poppins.",
   " * @author PlusInsta, ported by hand",
-  " * @version 3.4.2",
+  " * @version 3.4.3",
   " * @source https://github.com/PlusInsta/discord-plus",
   ...(SOLID ? [] : PICTURES.map(([n, f]) => ` * @image ${n} ${f}`)),
   ...(SOLID ? [] : [
