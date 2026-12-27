@@ -11,54 +11,46 @@ rounded corners, no borders, and Poppins as the font, in dark and light mode.
 
 ## Install
 
-**In one step.** In Discord, open Settings > Sunbird > Themes, press **Install from URL** and
-paste this link:
+In Discord, open Settings > Sunbird > Themes. Which link to use depends on the Sunbird version.
+
+**Sunbird newer than 0.8.8** installs a ZIP from a link. Press **Install from URL** and paste:
 
 ```
 https://raw.githubusercontent.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/main/dist/DiscordPlus.zip
 ```
 
-Sunbird unpacks the theme, its two pictures and its fonts into a `DiscordPlus` folder of the
-themes directory. Pick **Discord+** in the list.
+It unpacks the theme, its two pictures and its fonts into a `DiscordPlus` folder of the themes
+directory, in one step.
 
-**From a release.** Under [Releases](https://github.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/releases),
-download `DiscordPlus-<version>.zip` and press **Install from File or ZIP** there instead.
-
-**By hand.** Copy these into `%LOCALAPPDATA%\Discord\phoenix\sunbird\themes`, keeping the names
-(the theme loads the pictures and fonts by relative path):
-
-```
-DiscordPlus.theme.css
-discordplus-dusk.jpg
-discordplus-dawn.jpg
-discordplus-fonts/
-```
-
-The backdrop photo needs the `shader-background` plugin; without it the theme loads on a plain
-background.
-
-The install link is a raw file rather than a release's download link because Sunbird follows no
-redirects and GitHub's release links redirect. It always serves the newest release.
-
-Tested on client build 2.0.102170. The theme styles Discord's elements by their IDs, so a
-different client version may render some parts differently.
-
-## Updates
-
-A theme installed from a ZIP does not update by itself: install the newest ZIP and delete the
-old copy in Themes. For automatic updates, turn on **Auto-update themes** there and install the
-theme file from its link instead:
+**Sunbird 0.8.8** installs theme files only. Press **Install from URL** with:
 
 ```
 https://raw.githubusercontent.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/main/DiscordPlus.theme.css
 ```
 
-That saves `DiscordPlus.theme.css` at the top of the themes directory, so its pictures and fonts
-have to be next to it: copy `discordplus-dusk.jpg`, `discordplus-dawn.jpg` and
-`discordplus-fonts` there first (**Open Themes Folder** shows the directory; the ZIP install
-keeps them in its own folder), and delete that copy if you do not want the theme listed twice.
-Sunbird then takes each higher `@version` the link serves when Discord starts, and leaves a copy
-you have edited alone.
+Then, once, put the pictures and fonts next to it in the themes directory (**Open Themes
+Folder** shows it): `discordplus-dusk.jpg`, `discordplus-dawn.jpg` and the `discordplus-fonts`
+folder. The release ZIP below holds them, and so does this repository. Without them there is no
+photo and the font is Discord's.
+
+Pick **Discord+** in the list. The backdrop photo needs the `shader-background` plugin; without
+it the theme loads on a plain background.
+
+Both links are raw files rather than a release's download link because Sunbird follows no
+redirects and GitHub's release links redirect, and both always serve the newest release. A given
+version is under [Releases](https://github.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/releases)
+as `DiscordPlus-<version>.zip`: install that ZIP as above, or unpack it and copy its files into
+the themes directory, keeping the names (the theme loads the pictures and fonts by relative path).
+
+Tested on client build 2.0.102170 and Sunbird 0.8.8. The theme styles Discord's elements by their
+IDs, so a different client version may render some parts differently.
+
+## Updates
+
+With **Auto-update themes** on, a theme installed from a link is replaced when the link serves a
+higher `@version` as Discord starts; a copy you have edited is left alone. A theme installed
+from a ZIP does not update by itself: install the ZIP link again and delete the old copy in
+Themes.
 
 ## Settings
 
