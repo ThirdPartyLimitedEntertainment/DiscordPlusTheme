@@ -11,21 +11,54 @@ rounded corners, no borders, and Poppins as the font, in dark and light mode.
 
 ## Install
 
-1. Copy these into `%LOCALAPPDATA%\Discord\phoenix\sunbird\themes`, keeping the names (the
-   theme loads the pictures and fonts by relative path):
+**In one step.** In Discord, open Settings > Sunbird > Themes, press **Install from URL** and
+paste this link:
 
-   ```
-   DiscordPlus.theme.css
-   discordplus-dusk.jpg
-   discordplus-dawn.jpg
-   discordplus-fonts/
-   ```
+```
+https://raw.githubusercontent.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/main/dist/DiscordPlus.zip
+```
 
-2. Pick **Discord+** in Settings > Sunbird > Themes. The backdrop photo needs the
-   `shader-background` plugin; without it the theme loads on a plain background.
+Sunbird unpacks the theme, its two pictures and its fonts into a `DiscordPlus` folder of the
+themes directory. Pick **Discord+** in the list.
+
+**From a release.** Under [Releases](https://github.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/releases),
+download `DiscordPlus-<version>.zip` and press **Install from File or ZIP** there instead.
+
+**By hand.** Copy these into `%LOCALAPPDATA%\Discord\phoenix\sunbird\themes`, keeping the names
+(the theme loads the pictures and fonts by relative path):
+
+```
+DiscordPlus.theme.css
+discordplus-dusk.jpg
+discordplus-dawn.jpg
+discordplus-fonts/
+```
+
+The backdrop photo needs the `shader-background` plugin; without it the theme loads on a plain
+background.
+
+The install link is a raw file rather than a release's download link because Sunbird follows no
+redirects and GitHub's release links redirect. It always serves the newest release.
 
 Tested on client build 2.0.102170. The theme styles Discord's elements by their IDs, so a
 different client version may render some parts differently.
+
+## Updates
+
+A theme installed from a ZIP does not update by itself: install the newest ZIP and delete the
+old copy in Themes. For automatic updates, turn on **Auto-update themes** there and install the
+theme file from its link instead:
+
+```
+https://raw.githubusercontent.com/ThirdPartyLimitedEntertainment/DiscordPlusTheme/main/DiscordPlus.theme.css
+```
+
+That saves `DiscordPlus.theme.css` at the top of the themes directory, so its pictures and fonts
+have to be next to it: copy `discordplus-dusk.jpg`, `discordplus-dawn.jpg` and
+`discordplus-fonts` there first (**Open Themes Folder** shows the directory; the ZIP install
+keeps them in its own folder), and delete that copy if you do not want the theme listed twice.
+Sunbird then takes each higher `@version` the link serves when Discord starts, and leaves a copy
+you have edited alone.
 
 ## Settings
 
@@ -59,11 +92,21 @@ The shader cannot tell light mode from dark, so the picture does not switch by i
 | `DiscordPlus.theme.css` | The theme: colors, element rules and the shader that draws the photo. |
 | `discordplus-dusk.jpg`, `discordplus-dawn.jpg` | The two backdrop pictures. |
 | `discordplus-fonts/` | Poppins Regular and Bold, with its license (SIL Open Font License). |
+| `dist/DiscordPlus.zip` | The four above in one file: what the install link serves and each release attaches. |
 | `src/build-theme.mjs` | The script that writes `DiscordPlus.theme.css`, with notes on every rule. |
+| `src/pack.mjs` | The script that writes `dist/DiscordPlus.zip`. |
 
-To change the theme, edit `src/build-theme.mjs` and run `node src/build-theme.mjs`. It writes
-the theme into your themes folder (`--themes=<dir>` to write somewhere else; the folder must
-contain the pictures and fonts, since the script checks them).
+## Making a release
+
+`src/build-theme.mjs` writes the theme into your themes folder (`--themes=<dir>` writes
+somewhere else; the folder must contain the pictures and fonts, since the script checks them).
+To publish a change:
+
+1. Edit the generator, raise `@version` in it and run `node src/build-theme.mjs`.
+2. Copy the theme it wrote into the repository, then run `node src/pack.mjs`, which writes
+   `dist/DiscordPlus.zip` for it.
+3. Commit, push a tag named `v<version>`, and give it a release: on GitHub, choose Draft a
+   new release, pick the tag and upload `dist/DiscordPlus.zip` as `DiscordPlus-<version>.zip`.
 
 ## Credits
 
